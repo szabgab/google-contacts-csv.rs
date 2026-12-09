@@ -218,10 +218,9 @@ mod tests {
         }
     }
 
-    #[test]
-    fn read_contacts_2026_12_06_csv() {
-        let records = read_google_contacts("contacts_2026_12_06.csv")
-            .expect("should read contacts_2026_12_06.csv");
+    fn assert_sample_contact(path: &str) {
+        let records = read_google_contacts(path)
+            .unwrap_or_else(|err| panic!("should read {path}: {err}"));
 
         assert_eq!(records.len(), 1);
         let contact = &records[0];
@@ -232,6 +231,18 @@ mod tests {
         assert_eq!(contact.email_1_label, "* ");
         assert_eq!(contact.email_1_value, "foo@bar.com");
         assert_eq!(contact.phone_1_value, "+1 101 202 3456");
+        assert_eq!(contact.phone_5_label, "");
+        assert_eq!(contact.phone_5_value, "");
+    }
+
+    #[test]
+    fn read_contacts_2026_12_06_csv() {
+        assert_sample_contact("contacts_2026_12_06.csv");
+    }
+
+    #[test]
+    fn read_contacts_2025_07_06_csv() {
+        assert_sample_contact("contacts_2025_07_06.csv");
     }
 
     #[test]
