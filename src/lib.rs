@@ -105,6 +105,12 @@ pub struct Record {
     #[serde(rename = "Phone 4 - Value")]
     pub phone_4_value: String,
 
+    #[serde(rename = "Phone 5 - Label", default)]
+    pub phone_5_label: String,
+
+    #[serde(rename = "Phone 5 - Value", default)]
+    pub phone_5_value: String,
+
     #[serde(rename = "Address 1 - Label")]
     pub address_1_label: String,
 
@@ -210,5 +216,21 @@ mod tests {
             csv::ErrorKind::Io(io_err) => assert_eq!(io_err.kind(), ErrorKind::NotFound),
             other => panic!("expected IO NotFound error, got: {other:?}"),
         }
+    }
+
+    #[test]
+    fn read_contacts_2026_12_06_csv() {
+        let records = read_google_contacts("contacts_2026_12_06.csv")
+            .expect("should read contacts_2026_12_06.csv");
+
+        assert_eq!(records.len(), 1);
+        let contact = &records[0];
+        assert_eq!(contact.first_name, "Foo");
+        assert_eq!(contact.middle_name, "");
+        assert_eq!(contact.last_name, "Bar");
+        assert_eq!(contact.labels, "Friend ::: * myContacts");
+        assert_eq!(contact.email_1_label, "* ");
+        assert_eq!(contact.email_1_value, "foo@bar.com");
+        assert_eq!(contact.phone_1_value, "+1 101 202 3456");
     }
 }
