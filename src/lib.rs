@@ -201,20 +201,9 @@ mod tests {
     use super::*;
     use std::io::ErrorKind;
 
-    #[test]
-    fn read_nonexistent_file_returns_not_found_error() {
-        let err = read_google_contacts("non_existent_contacts_file.csv")
-            .expect_err("expected error when reading a non-existent file");
-
-        match err.kind() {
-            csv::ErrorKind::Io(io_err) => assert_eq!(io_err.kind(), ErrorKind::NotFound),
-            other => panic!("expected IO NotFound error, got: {other:?}"),
-        }
-    }
-
     fn assert_sample_contact(path: &str) {
-        let records = read_google_contacts(path)
-            .unwrap_or_else(|err| panic!("should read {path}: {err}"));
+        let records =
+            read_google_contacts(path).unwrap_or_else(|err| panic!("should read {path}: {err}"));
 
         assert_eq!(records.len(), 1);
         let contact = &records[0];
@@ -227,6 +216,17 @@ mod tests {
         assert_eq!(contact.phone_1_value, "+1 101 202 3456");
         assert_eq!(contact.phone_5_label, "");
         assert_eq!(contact.phone_5_value, "");
+    }
+
+    #[test]
+    fn read_nonexistent_file_returns_not_found_error() {
+        let err = read_google_contacts("non_existent_contacts_file.csv")
+            .expect_err("expected error when reading a non-existent file");
+
+        match err.kind() {
+            csv::ErrorKind::Io(io_err) => assert_eq!(io_err.kind(), ErrorKind::NotFound),
+            other => panic!("expected IO NotFound error, got: {other:?}"),
+        }
     }
 
     #[test]
