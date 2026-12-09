@@ -233,4 +233,16 @@ mod tests {
         assert_eq!(contact.email_1_value, "foo@bar.com");
         assert_eq!(contact.phone_1_value, "+1 101 202 3456");
     }
+
+    #[test]
+    fn read_readme_returns_deserialize_error() {
+        let err = read_google_contacts("README.md")
+            .expect_err("expected error when reading README.md as contacts CSV");
+
+        assert!(
+            matches!(err.kind(), csv::ErrorKind::Deserialize { .. }),
+            "expected Deserialize error, got: {:?}",
+            err.kind()
+        );
+    }
 }
