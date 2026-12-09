@@ -202,12 +202,6 @@ mod tests {
     use std::io::ErrorKind;
 
     #[test]
-    fn it_works() {
-        let result = 42;
-        assert_eq!(result, 42);
-    }
-
-    #[test]
     fn read_nonexistent_file_returns_not_found_error() {
         let err = read_google_contacts("non_existent_contacts_file.csv")
             .expect_err("expected error when reading a non-existent file");
