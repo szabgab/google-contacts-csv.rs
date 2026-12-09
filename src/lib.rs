@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -182,11 +184,31 @@ pub struct Record {
     pub custom_field_1_value: String,
 }
 
+/// Reads Google Contacts from the CSV file at `path` and returns the parsed records.
+pub fn read_google_contacts<P: AsRef<Path>>(path: P) -> Result<Vec<Record>, csv::Error> {
+    let mut rdr = csv::Reader::from_path(path)?;
+    rdr.deserialize().collect()
+}
+
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use std::io::ErrorKind;
+
     #[test]
     fn it_works() {
         let result = 42;
         assert_eq!(result, 42);
+    }
+
+    #[test]
+    fn read_nonexistent_file_returns_not_found_error() {
+        let err = read_google_contacts("non_existent_contacts_file.csv")
+            .expect_err("expected error when reading a non-existent file");
+
+        match err.kind() {
+            csv::ErrorKind::Io(io_err) => assert_eq!(io_err.kind(), ErrorKind::NotFound),
+            other => panic!("expected IO NotFound error, got: {other:?}"),
+        }
     }
 }
